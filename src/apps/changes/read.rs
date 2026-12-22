@@ -2,11 +2,9 @@
 
 use super::WatchSettings;
 use crate::public_web::literal_is_private;
-use crate::web::read_body;
-use encoding_rs::{Encoding, UTF_8};
+use crate::web::{decode, explain, read_body};
 use reqwest::{Client, Url};
 use scraper::{node::Element, ElementRef, Html, Node, Selector};
-use std::error::Error;
 use std::time::Duration;
 
 const MAX_BODY: usize = 3 * 1024 * 1024;
@@ -40,18 +38,6 @@ async fn fetch(http: &Client, url: Url) -> Result<(Vec<u8>, String), String> {
     Ok((read_body(&mut response, MAX_BODY).await?, content_type))
 }
 
-fn explain(error: &reqwest::Error) -> String {
-    let mut cause: Option<&dyn Error> = Some(error);
-    while let Some(e) = cause {
-        let text = e.to_string();
-        if text == "no public address" || text == "redirect to a private address" {
-            return "Private network addresses are not allowed".into();
-        }
-        cause = e.source();
-    }
-    if error.is_redirect() { "Too many redirects" } else { "Could not connect" }.into()
-}
-
 pub fn to_text(body: &[u8], content_type: &str, part: Option<&str>, ignore: &str) -> Result<String, String> {
     let kind = content_type.split(';').next().unwrap_or("").trim();
     let is_html = matches!(kind, "text/html" | "application/xhtml+xml");
@@ -82,18 +68,6 @@ pub fn to_text(body: &[u8], content_type: &str, part: Option<&str>, ignore: &str
         (true, Some(_)) => Err("Nothing on the page matches the chosen part".into()),
         (true, None) => Err("No readable text. The page may be built by JavaScript".into()),
     }
-}
-
-fn decode(body: &[u8], content_type: &str, is_html: bool) -> String {
-    let named = |text: &str| {
-        let label = text.split("charset=").nth(1)?.trim_start_matches(['"', '\'']);
-        let label = label.split(|c: char| !(c.is_ascii_alphanumeric() || "-_:".contains(c))).next()?;
-        Encoding::for_label(label.as_bytes())
-    };
-    // Pages may name their encoding near the top instead of in the header.
-    let top = || String::from_utf8_lossy(&body[..body.len().min(1024)]).to_ascii_lowercase();
-    let encoding = named(content_type).or_else(|| if is_html { named(&top()) } else { None }).unwrap_or(UTF_8);
-    encoding.decode(body).0.into_owned()
 }
 
 fn is_hidden(element: &Element) -> bool {

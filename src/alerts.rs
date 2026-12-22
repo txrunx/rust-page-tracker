@@ -72,7 +72,7 @@ pub fn save(app: &App, mut settings: Settings) -> Result<()> {
     app.db.write(|w| w.put(ALERTS, ONLY, &settings))
 }
 
-fn payload(format: Format, event: &str, text: &str) -> Value {
+pub fn payload(format: Format, event: &str, text: &str) -> Value {
     match format {
         Format::Json => json!({ "event": event, "text": text, "at": now_ms() }),
         // Slack reads <…> as commands, such as calling everyone.

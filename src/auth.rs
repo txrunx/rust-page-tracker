@@ -133,7 +133,7 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn token_key(token: &str) -> String {
+pub fn token_key(token: &str) -> String {
     hex(&Sha256::digest(token.as_bytes()))
 }
 
