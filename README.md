@@ -2,7 +2,7 @@
 
 Get told when a web page changes: prices, stock, job lists, rules or tenders. One small Rust program with a web dashboard, sign-in and alerts.
 
-![A price change found by the tracker](docs/changes.jpg)
+![A price change found by the tracker](/docs/changes.jpg)
 
 ## What it does
 
