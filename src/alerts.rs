@@ -4,7 +4,7 @@ use crate::auth::{Role, User};
 use crate::error::{AppError, Result};
 use crate::clock::time;
 use crate::ui::{checkbox, error_text, field, heading, select, Page, PageResult, Visitor};
-use crate::web::check_url;
+use crate::input::check_url;
 use crate::{now_ms, App};
 use axum::extract::State;
 use axum::response::{IntoResponse, Redirect, Response};

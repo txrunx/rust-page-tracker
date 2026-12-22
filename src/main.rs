@@ -6,6 +6,7 @@ mod config;
 mod date;
 mod db;
 mod error;
+mod input;
 mod jobs;
 mod public_web;
 #[cfg(test)]

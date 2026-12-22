@@ -1,12 +1,6 @@
 //! Reading other websites.
 
-use crate::error::{AppError, Result};
-use reqwest::{Client, ClientBuilder, Response, Url};
-
-pub fn check_url(url: &str) -> Result<()> {
-    let ok = url.len() <= 2000 && Url::parse(url).is_ok_and(|u| matches!(u.scheme(), "http" | "https") && u.has_host());
-    if ok { Ok(()) } else { Err(AppError::invalid("Enter a full address starting with http:// or https://")) }
-}
+use reqwest::{Client, ClientBuilder, Response};
 
 /// Reads at most `max` bytes, so a huge page can't fill memory.
 pub async fn read_body(response: &mut Response, max: usize) -> std::result::Result<Vec<u8>, String> {
