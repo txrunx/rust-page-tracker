@@ -75,7 +75,8 @@ pub fn save(app: &App, mut settings: Settings) -> Result<()> {
 fn payload(format: Format, event: &str, text: &str) -> Value {
     match format {
         Format::Json => json!({ "event": event, "text": text, "at": now_ms() }),
-        Format::Slack => json!({ "text": text }),
+        // Slack reads <…> as commands, such as calling everyone.
+        Format::Slack => json!({ "text": text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;") }),
         // Monitor names must not be able to ping a whole Discord server.
         Format::Discord => json!({ "content": text, "allowed_mentions": { "parse": [] } }),
     }
